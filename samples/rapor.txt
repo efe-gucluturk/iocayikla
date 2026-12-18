@@ -1,0 +1,4 @@
+Saldırgan hxxps://evil-update[.]example[.]com/payload.exe adresinden indirdi ve 93.184.216.34 ile
+konuştu. Yönlendirme: admin(at)phish-kit[.]ru. İç ağ 10.0.0.5 ve 192.168.1.10 gözlendi.
+SHA256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+MD5: d41d8cd98f00b204e9800998ecf8427e. Zafiyet: cve-2024-3094. Dosya: script.py ve notlar.txt
