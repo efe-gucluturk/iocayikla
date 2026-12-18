@@ -37,6 +37,18 @@ class Tests(unittest.TestCase):
     def test_sha256_not_double_counted_as_md5(self):
         self.assertEqual(len(self.r.get("md5", [])), 1)
 
+    def test_adversarial_input_is_fast(self):
+        import time
+        for payload in ("http://" + "a." * 50000, "a." * 100000, "-" * 100000, "a" * 100000 + "."):
+            t0 = time.time()
+            i.extract(payload)
+            self.assertLess(time.time() - t0, 3, payload[:20])
+
+    def test_domain_validation(self):
+        self.assertTrue(i.valid_domain("evil.example.com"))
+        for bad in ("-a.com", "a-.com", "a..com", "justone", "x.c", "a.123"):
+            self.assertFalse(i.valid_domain(bad), bad)
+
     def test_defang(self):
         self.assertEqual(i.defang("http://a.com"), "hxxp://a[.]com")
 

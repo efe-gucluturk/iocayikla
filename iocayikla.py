@@ -34,14 +34,22 @@ REFANG = [
 ]
 RX = {
     "url": re.compile(r"\b(?:https?|ftp)://[^\s<>\"'`)\]]+", re.I),
-    "email": re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\b"),
+    "email": re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){1,10}\b"),
     "ipv4": re.compile(r"(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])"),
     "sha256": re.compile(r"\b[a-fA-F0-9]{64}\b"),
     "sha1": re.compile(r"\b[a-fA-F0-9]{40}\b"),
     "md5": re.compile(r"\b[a-fA-F0-9]{32}\b"),
     "cve": re.compile(r"\bCVE-\d{4}-\d{4,7}\b", re.I),
-    "domain": re.compile(r"\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}\b", re.I),
+    "domain": re.compile(r"[A-Za-z0-9.-]{4,253}"),  # doğrusal aday; doğrulama kodda (iç içe tekrar = ReDoS riski)
 }
+
+
+LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\Z")
+
+
+def valid_domain(d: str) -> bool:
+    parts = d.lower().strip(".").split(".")
+    return len(parts) >= 2 and parts[-1].isalpha() and 2 <= len(parts[-1]) <= 24 and all(LABEL.match(x) for x in parts)
 
 
 def refang(text: str) -> str:
@@ -80,7 +88,8 @@ def extract(text: str, include_private: bool = False) -> dict[str, list[str]]:
     for e in found["email"]:
         hosts.add(e.rsplit("@", 1)[1])
     for d in RX["domain"].findall(text):
-        hosts.add(d.lower())
+        if valid_domain(d):
+            hosts.add(d.strip(".").lower())
     found["domain"] = {h for h in hosts if h.rsplit(".", 1)[-1] in TLDS and not RX["ipv4"].fullmatch(h)}
     return {k: sorted(v) for k, v in found.items() if v}
 
